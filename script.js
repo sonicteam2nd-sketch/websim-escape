@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     titleScreen.style.display = 'none';
     room.style.display = 'block';
     winScreen.style.display = 'none';
-    mobileControls.style.display = 'block';
+    mobileControls.style.display = 'grid';
     jumpScare.style.display = 'none';
     currentRoom = 1;
     generateRoom();
