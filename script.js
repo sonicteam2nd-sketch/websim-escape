@@ -16,10 +16,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const rightButton = document.getElementById('rightButton');
   const roomCounter = document.getElementById('roomCounter');
   const jumpScare = document.getElementById('jumpScare');
+  const customizationButton = document.getElementById('customizationButton');
+  const customizationScreen = document.getElementById('customizationScreen');
+  const spriteAButton = document.getElementById('spriteAButton');
+  const spriteBButton = document.getElementById('spriteBButton');
+  const closeCustomizationButton = document.getElementById('closeCustomizationButton');
+  const player = document.getElementById('player');
 
   let currentRoom = 1;
   let correctDirection = null;
   let transitioning = false;
+  let currentSprite = 'spriteA';
 
   function startGame() {
     titleScreen.style.display = 'none';
@@ -27,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
     winScreen.style.display = 'none';
     mobileControls.style.display = 'grid';
     jumpScare.style.display = 'none';
+    customizationScreen.style.display = 'none';
     currentRoom = 1;
     generateRoom();
     updateRoomCounter();
@@ -35,11 +43,33 @@ document.addEventListener('DOMContentLoaded', () => {
   function showSettings() {
     titleScreen.style.display = 'none';
     settingsScreen.style.display = 'flex';
+    customizationScreen.style.display = 'none';
   }
 
   function closeSettings() {
     titleScreen.style.display = 'flex';
     settingsScreen.style.display = 'none';
+  }
+
+  function showCustomization() {
+    titleScreen.style.display = 'none';
+    customizationScreen.style.display = 'flex';
+    settingsScreen.style.display = 'none';
+  }
+
+  function closeCustomization() {
+    titleScreen.style.display = 'flex';
+    customizationScreen.style.display = 'none';
+  }
+
+  function setSpriteA() {
+    player.style.backgroundImage = "url('/IMG_1481.png')";
+    currentSprite = 'spriteA';
+  }
+
+  function setSpriteB() {
+    player.style.backgroundImage = "url('/IMG_1447.png')";
+    currentSprite = 'spriteB';
   }
 
   function generateRoom() {
@@ -113,6 +143,10 @@ document.addEventListener('DOMContentLoaded', () => {
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
   restartButton.addEventListener('click', startGame);
+  customizationButton.addEventListener('click', showCustomization);
+  closeCustomizationButton.addEventListener('click', closeCustomization);
+  spriteAButton.addEventListener('click', setSpriteA);
+  spriteBButton.addEventListener('click', setSpriteB);
 
   arrows.forEach(arrow => {
     arrow.addEventListener('click', () => {
