@@ -81,20 +81,21 @@
     }
 
     #mobileControls {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-gap: 10px;
       position: absolute;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      width: 300px;
-      justify-content: space-around;
-      align-items: center;
+      width: 250px;
+      padding: 10px;
     }
 
     #mobileControls button {
-      width: 70px;
-      height: 70px;
-      font-size: 2em;
+      width: 60px;
+      height: 60px;
+      font-size: 1.5em;
       background-color: #333;
       color: white;
       border: none;
@@ -107,19 +108,23 @@
     }
 
     #upButton {
-      margin-bottom: 75px;
-    }
-
-    #downButton {
-      margin-top: 75px;
+      grid-column: 2;
+      grid-row: 1;
     }
 
     #leftButton {
-      margin-right: 75px;
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    #downButton {
+      grid-column: 2;
+      grid-row: 3;
     }
 
     #rightButton {
-      margin-left: 75px;
+      grid-column: 3;
+      grid-row: 2;
     }
 
     #room {
@@ -302,6 +307,7 @@
       <h2>Customize Your Sprite</h2>
       <button id="spriteAButton">Sprite A</button>
       <button id="spriteBButton">Sprite B</button>
+      <button id="spriteCButton">Sprite C</button>
       <button id="closeCustomizationButton">Close Customization</button>
     </div>
 

@@ -20,6 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const customizationScreen = document.getElementById('customizationScreen');
   const spriteAButton = document.getElementById('spriteAButton');
   const spriteBButton = document.getElementById('spriteBButton');
+  const spriteCButton = document.getElementById('spriteCButton');
   const closeCustomizationButton = document.getElementById('closeCustomizationButton');
   const player = document.getElementById('player');
 
@@ -70,6 +71,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function setSpriteB() {
     player.style.backgroundImage = "url('/IMG_1447.png')";
     currentSprite = 'spriteB';
+  }
+
+  function setSpriteC() {
+    player.style.backgroundImage = "url('/Dogday_now_with_spot.webp')";
+    currentSprite = 'spriteC';
   }
 
   function generateRoom() {
@@ -147,6 +153,7 @@ document.addEventListener('DOMContentLoaded', () => {
   closeCustomizationButton.addEventListener('click', closeCustomization);
   spriteAButton.addEventListener('click', setSpriteA);
   spriteBButton.addEventListener('click', setSpriteB);
+  spriteCButton.addEventListener('click', setSpriteC);
 
   arrows.forEach(arrow => {
     arrow.addEventListener('click', () => {
