@@ -90,6 +90,10 @@ document.addEventListener('DOMContentLoaded', () => {
     room.style.display = 'none';
     mobileControls.style.display = 'none';
     winScreen.style.display = 'flex';
+    setTimeout(() => {
+      titleScreen.style.display = 'flex';
+      winScreen.style.display = 'none';
+    }, 1500);
   }
 
   function triggerJumpScare() {
@@ -98,8 +102,11 @@ document.addEventListener('DOMContentLoaded', () => {
     jumpScare.style.display = 'flex';
 
     setTimeout(() => {
-      startGame(); // Restart the game after the jump scare
-    }, 1500); // Adjust the duration of the jump scare here (in milliseconds)
+      titleScreen.style.display = 'flex';
+      jumpScare.style.display = 'none';
+      currentRoom = 1;
+      updateRoomCounter();
+    }, 1500); 
   }
 
   startButton.addEventListener('click', startGame);
