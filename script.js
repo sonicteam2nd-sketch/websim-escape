@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const leftButton = document.getElementById('leftButton');
   const rightButton = document.getElementById('rightButton');
   const roomCounter = document.getElementById('roomCounter');
+  const jumpScare = document.getElementById('jumpScare');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -24,7 +25,8 @@ document.addEventListener('DOMContentLoaded', () => {
     titleScreen.style.display = 'none';
     room.style.display = 'block';
     winScreen.style.display = 'none';
-    mobileControls.style.display = 'block'; 
+    mobileControls.style.display = 'block';
+    jumpScare.style.display = 'none';
     currentRoom = 1;
     generateRoom();
     updateRoomCounter();
@@ -63,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (selectedDirection === correctDirection) {
       transitionToNextRoom();
     } else {
-      console.log("Wrong direction!");
+      triggerJumpScare();
     }
   }
 
@@ -86,8 +88,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showWinScreen() {
     room.style.display = 'none';
-    mobileControls.style.display = 'none'; 
+    mobileControls.style.display = 'none';
     winScreen.style.display = 'flex';
+  }
+
+  function triggerJumpScare() {
+    room.style.display = 'none';
+    mobileControls.style.display = 'none';
+    jumpScare.style.display = 'flex';
+
+    setTimeout(() => {
+      startGame(); // Restart the game after the jump scare
+    }, 1500); // Adjust the duration of the jump scare here (in milliseconds)
   }
 
   startButton.addEventListener('click', startGame);
