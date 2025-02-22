@@ -81,15 +81,13 @@
     }
 
     #mobileControls {
-      display: none;
+      display: flex;
       position: absolute;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       width: 300px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-gap: 10px;
+      justify-content: space-around;
       align-items: center;
     }
 
@@ -109,19 +107,19 @@
     }
 
     #upButton {
-      grid-column: 2;
+      margin-bottom: 75px;
     }
 
     #downButton {
-      grid-column: 2;
+      margin-top: 75px;
     }
 
     #leftButton {
-      grid-column: 1;
+      margin-right: 75px;
     }
 
     #rightButton {
-      grid-column: 3;
+      margin-left: 75px;
     }
 
     #room {
