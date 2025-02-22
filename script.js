@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const downButton = document.getElementById('downButton');
   const leftButton = document.getElementById('leftButton');
   const rightButton = document.getElementById('rightButton');
+  const roomCounter = document.getElementById('roomCounter');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileControls.style.display = 'block'; 
     currentRoom = 1;
     generateRoom();
+    updateRoomCounter();
   }
 
   function showSettings() {
@@ -57,10 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function checkDirection(selectedDirection) {
     if (selectedDirection === correctDirection) {
       currentRoom++;
+      updateRoomCounter();
       generateRoom();
     } else {
       console.log("Wrong direction!");
     }
+  }
+
+  function updateRoomCounter() {
+    roomCounter.textContent = `Room: ${currentRoom}`;
   }
 
   function showWinScreen() {

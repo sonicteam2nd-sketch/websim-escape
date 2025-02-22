@@ -94,6 +94,7 @@
 
     #mobileControls div {
       display: flex;
+      justify-content: center; 
     }
 
     #mobileControls button {
@@ -107,14 +108,9 @@
       cursor: pointer;
     }
 
-    #mobileControls button:disabled {
-      background-color: #555;
-      cursor: not-allowed;
-    }
-
     #room {
-      width: 80%;
-      height: 80%;
+      width: 60%; 
+      height: 60%; 
       position: absolute;
       top: 50%;
       left: 50%;
@@ -124,10 +120,10 @@
 
     #player {
       position: absolute;
-      width: 50px;
-      height: 50px;
-      left: calc(50% - 25px);
-      top: calc(50% - 25px);
+      width: 80px; 
+      height: 80px; 
+      left: calc(50% - 40px); 
+      top: calc(50% - 40px); 
       background-image: url('/IMG_1481.png');
       background-size: contain;
       background-repeat: no-repeat;
@@ -136,29 +132,29 @@
 
     .arrow {
       position: absolute;
-      width: 60px;
-      height: 60px;
+      width: 40px; 
+      height: 40px; 
       cursor: pointer;
     }
 
     .arrow.up {
-      top: 20px;
-      left: calc(50% - 30px);
+      top: 10px; 
+      left: calc(50% - 20px); 
     }
 
     .arrow.down {
-      bottom: 20px;
-      left: calc(50% - 30px);
+      bottom: 10px; 
+      left: calc(50% - 20px); 
     }
 
     .arrow.left {
-      top: calc(50% - 30px);
-      left: 20px;
+      top: calc(50% - 20px); 
+      left: 10px; 
     }
 
     .arrow.right {
-      top: calc(50% - 30px);
-      right: 20px;
+      top: calc(50% - 20px); 
+      right: 10px; 
     }
 
     #winScreen {
@@ -194,6 +190,13 @@
 
     .arrow:hover path {
       fill: rgba(255, 255, 255, 0.8);
+    }
+
+    #roomCounter {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 1.5em;
     }
   </style>
 </head>
@@ -236,6 +239,7 @@
           <path d="M100 50 L0 0 L0 100 Z" />
         </svg>
       </div>
+      <div id="roomCounter">Room: 1</div>
     </div>
 
     <div id="winScreen">
@@ -245,12 +249,12 @@
 
     <div id="mobileControls">
       <div>
-        <button id="upButton" disabled>↑</button>
+        <button id="upButton">↑</button>
       </div>
       <div>
-        <button id="leftButton" disabled>←</button>
-        <button id="downButton" disabled>↓</button>
-        <button id="rightButton" disabled>→</button>
+        <button id="leftButton">←</button>
+        <button id="downButton">↓</button>
+        <button id="rightButton">→</button>
       </div>
     </div>
   </div>
