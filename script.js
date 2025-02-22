@@ -1,0 +1,104 @@
+document.addEventListener('DOMContentLoaded', () => {
+  const gameContainer = document.getElementById('gameContainer');
+  const titleScreen = document.getElementById('titleScreen');
+  const startButton = document.getElementById('startButton');
+  const settingsButton = document.getElementById('settingsButton');
+  const settingsScreen = document.getElementById('settingsScreen');
+  const closeSettingsButton = document.getElementById('closeSettingsButton');
+  const room = document.getElementById('room');
+  const arrows = document.querySelectorAll('.arrow');
+  const winScreen = document.getElementById('winScreen');
+  const restartButton = document.getElementById('restartButton');
+  const mobileControls = document.getElementById('mobileControls');
+  const upButton = document.getElementById('upButton');
+  const downButton = document.getElementById('downButton');
+  const leftButton = document.getElementById('leftButton');
+  const rightButton = document.getElementById('rightButton');
+
+  let currentRoom = 1;
+  let correctDirection = null;
+
+  function startGame() {
+    titleScreen.style.display = 'none';
+    room.style.display = 'block';
+    winScreen.style.display = 'none';
+    mobileControls.style.display = 'block'; 
+    currentRoom = 1;
+    generateRoom();
+  }
+
+  function showSettings() {
+    titleScreen.style.display = 'none';
+    settingsScreen.style.display = 'flex';
+  }
+
+  function closeSettings() {
+    titleScreen.style.display = 'flex';
+    settingsScreen.style.display = 'none';
+  }
+
+  function generateRoom() {
+    if (currentRoom > 100) {
+      showWinScreen();
+      return;
+    }
+
+    arrows.forEach(arrow => arrow.classList.remove('brightest'));
+
+    const directions = ['up', 'down', 'left', 'right'];
+    correctDirection = directions[Math.floor(Math.random() * 4)];
+
+    const correctArrow = document.querySelector(`.arrow[data-direction="${correctDirection}"]`);
+    correctArrow.classList.add('brightest');
+
+    console.log(`Room ${currentRoom}: Correct direction is ${correctDirection}`);
+  }
+
+  function checkDirection(selectedDirection) {
+    if (selectedDirection === correctDirection) {
+      currentRoom++;
+      generateRoom();
+    } else {
+      console.log("Wrong direction!");
+    }
+  }
+
+  function showWinScreen() {
+    room.style.display = 'none';
+    mobileControls.style.display = 'none'; 
+    winScreen.style.display = 'flex';
+  }
+
+  startButton.addEventListener('click', startGame);
+  settingsButton.addEventListener('click', showSettings);
+  closeSettingsButton.addEventListener('click', closeSettings);
+  restartButton.addEventListener('click', startGame);
+
+  arrows.forEach(arrow => {
+    arrow.addEventListener('click', () => {
+      checkDirection(arrow.dataset.direction);
+    });
+  });
+
+  upButton.addEventListener('click', () => checkDirection('up'));
+  downButton.addEventListener('click', () => checkDirection('down'));
+  leftButton.addEventListener('click', () => checkDirection('left'));
+  rightButton.addEventListener('click', () => checkDirection('right'));
+
+  document.addEventListener('keydown', (event) => {
+    switch (event.key) {
+      case 'ArrowUp':
+        checkDirection('up');
+        break;
+      case 'ArrowDown':
+        checkDirection('down');
+        break;
+      case 'ArrowLeft':
+        checkDirection('left');
+        break;
+      case 'ArrowRight':
+        checkDirection('right');
+        break;
+    }
+  });
+});

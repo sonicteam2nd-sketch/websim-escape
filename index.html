@@ -1,0 +1,256 @@
+<html>
+<head>
+  <title>Escape!</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #222;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: sans-serif;
+      color: #fff;
+    }
+
+    #gameContainer {
+      position: relative;
+      width: 800px;
+      height: 600px;
+      border: 1px solid #fff;
+      overflow: hidden;
+    }
+
+    #titleScreen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+    }
+
+    #titleScreen h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+    }
+
+    #titleScreen button {
+      padding: 10px 20px;
+      font-size: 1.2em;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin: 5px;
+    }
+
+    #settingsScreen {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 3;
+    }
+
+    #settingsScreen h2 {
+      margin-bottom: 20px;
+    }
+
+    #controlsContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    #controlsContainer p {
+      margin: 5px 0;
+    }
+
+    #mobileControls {
+      display: none;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    #mobileControls button {
+      width: 50px;
+      height: 50px;
+      margin: 5px;
+      font-size: 1.5em;
+      background-color: #333;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    #mobileControls button:disabled {
+      background-color: #555;
+      cursor: not-allowed;
+    }
+
+    #room {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: #333;
+    }
+
+    #player {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      /* Ensures the image respects the defined size */
+      left: calc(50% - 25px);
+      top: calc(50% - 25px);
+      background-image: url('/IMG_1481.png');
+      /* Replace with your image path */
+      background-size: contain;
+      /* Cover the entire area, cropping if necessary */
+      background-repeat: no-repeat;
+      /* Prevents the image from repeating */
+      z-index: 1;
+    }
+
+    .arrow {
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      cursor: pointer;
+    }
+
+    .arrow.up {
+      top: 20px;
+      left: calc(50% - 50px);
+    }
+
+    .arrow.down {
+      bottom: 20px;
+      left: calc(50% - 50px);
+    }
+
+    .arrow.left {
+      top: calc(50% - 50px);
+      left: 20px;
+    }
+
+    .arrow.right {
+      top: calc(50% - 50px);
+      right: 20px;
+    }
+
+    #winScreen {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.8);
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 4;
+    }
+
+    #winScreen h2 {
+      margin-bottom: 20px;
+    }
+
+    /* Styles for the arrow SVG */
+    .arrow svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .arrow path {
+      fill: rgba(255, 255, 255, 0.5);
+      /* Default arrow color */
+    }
+
+    .arrow.brightest path {
+      fill: rgba(255, 255, 255, 1);
+      /* Brightest arrow color */
+    }
+
+    .arrow:hover path {
+      fill: rgba(255, 255, 255, 0.8);
+      /* Hover effect */
+    }
+  </style>
+</head>
+<body>
+  <div id="gameContainer">
+    <div id="titleScreen">
+      <h1>Escape!</h1>
+      <button id="startButton">Start Game</button>
+      <button id="settingsButton">Settings</button>
+    </div>
+
+    <div id="settingsScreen">
+      <h2>Settings</h2>
+      <div id="controlsContainer">
+        <p>Keyboard Controls: Arrow Keys</p>
+        <p>Mobile Controls: Arrow Buttons</p>
+      </div>
+      <button id="closeSettingsButton">Close Settings</button>
+    </div>
+
+    <div id="room">
+      <div id="player"></div>
+      <div class="arrow up" data-direction="up">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 0 L0 100 L100 100 Z" />
+        </svg>
+      </div>
+      <div class="arrow down" data-direction="down">
+        <svg viewBox="0 0 100 100">
+          <path d="M50 100 L0 0 L100 0 Z" />
+        </svg>
+      </div>
+      <div class="arrow left" data-direction="left">
+        <svg viewBox="0 0 100 100">
+          <path d="M0 50 L100 0 L100 100 Z" />
+        </svg>
+      </div>
+      <div class="arrow right" data-direction="right">
+        <svg viewBox="0 0 100 100">
+          <path d="M100 50 L0 0 L0 100 Z" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="winScreen">
+      <h2>You Escaped All 100 Rooms!</h2>
+      <button id="restartButton">Restart</button>
+    </div>
+
+    <div id="mobileControls">
+      <button id="upButton" disabled>↑</button>
+      <button id="downButton" disabled>↓</button>
+      <button id="leftButton" disabled>←</button>
+      <button id="rightButton" disabled>→</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
