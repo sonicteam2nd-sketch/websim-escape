@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentRoom = 1;
   let correctDirection = null;
+  let transitioning = false;
 
   function startGame() {
     titleScreen.style.display = 'none';
@@ -57,13 +58,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function checkDirection(selectedDirection) {
+    if (transitioning) return;
+
     if (selectedDirection === correctDirection) {
-      currentRoom++;
-      updateRoomCounter();
-      generateRoom();
+      transitionToNextRoom();
     } else {
       console.log("Wrong direction!");
     }
+  }
+
+  function transitionToNextRoom() {
+    transitioning = true;
+    room.classList.add('fade-out');
+
+    setTimeout(() => {
+      currentRoom++;
+      updateRoomCounter();
+      room.classList.remove('fade-out');
+      generateRoom();
+      transitioning = false;
+    }, 500);
   }
 
   function updateRoomCounter() {

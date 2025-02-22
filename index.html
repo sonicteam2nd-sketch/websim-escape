@@ -109,21 +109,26 @@
     }
 
     #room {
-      width: 60%; 
-      height: 60%; 
+      width: 400px;
+      height: 400px;
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       background-color: #333;
+      transition: opacity 0.5s ease;
+    }
+
+    #room.fade-out {
+      opacity: 0;
     }
 
     #player {
       position: absolute;
-      width: 80px; 
-      height: 80px; 
-      left: calc(50% - 40px); 
-      top: calc(50% - 40px); 
+      width: 100px;
+      height: 100px;
+      left: calc(50% - 50px);
+      top: calc(50% - 50px);
       background-image: url('/IMG_1481.png');
       background-size: contain;
       background-repeat: no-repeat;
@@ -132,29 +137,29 @@
 
     .arrow {
       position: absolute;
-      width: 40px; 
-      height: 40px; 
+      width: 30px;
+      height: 30px;
       cursor: pointer;
     }
 
     .arrow.up {
-      top: 10px; 
-      left: calc(50% - 20px); 
+      top: 10px;
+      left: calc(50% - 15px);
     }
 
     .arrow.down {
-      bottom: 10px; 
-      left: calc(50% - 20px); 
+      bottom: 10px;
+      left: calc(50% - 15px);
     }
 
     .arrow.left {
-      top: calc(50% - 20px); 
-      left: 10px; 
+      top: calc(50% - 15px);
+      left: 10px;
     }
 
     .arrow.right {
-      top: calc(50% - 20px); 
-      right: 10px; 
+      top: calc(50% - 15px);
+      right: 10px;
     }
 
     #winScreen {
