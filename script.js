@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let transitioning = false;
   let currentSprite = 'spriteA';
   let maxRooms = 100;
+  let difficulty = 'longer';
 
   function showDifficultySelect() {
     titleScreen.style.display = 'none';
@@ -145,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updateRoomCounter() {
-    roomCounter.textContent = `Room: ${currentRoom}`;
+    roomCounter.textContent = `Room: ${currentRoom} / ${maxRooms}`;
   }
 
   function showWinScreen() {
@@ -213,4 +214,3 @@ document.addEventListener('DOMContentLoaded', () => {
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
 });
-
