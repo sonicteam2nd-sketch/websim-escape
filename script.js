@@ -23,13 +23,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const spriteCButton = document.getElementById('spriteCButton');
   const closeCustomizationButton = document.getElementById('closeCustomizationButton');
   const player = document.getElementById('player');
+  const difficultySelectScreen = document.getElementById('difficultySelectScreen');
+  const casualButton = document.getElementById('casualButton');
+  const longButton = document.getElementById('longButton');
+  const longerButton = document.getElementById('longerButton');
 
   let currentRoom = 1;
   let correctDirection = null;
   let transitioning = false;
   let currentSprite = 'spriteA';
+  let maxRooms = 100;
 
-  function startGame() {
+  function showDifficultySelect() {
+    titleScreen.style.display = 'none';
+    difficultySelectScreen.style.display = 'flex';
+  }
+
+  function startGame(difficulty) {
+    difficultySelectScreen.style.display = 'none';
     titleScreen.style.display = 'none';
     room.style.display = 'block';
     winScreen.style.display = 'none';
@@ -37,6 +48,21 @@ document.addEventListener('DOMContentLoaded', () => {
     jumpScare.style.display = 'none';
     customizationScreen.style.display = 'none';
     currentRoom = 1;
+
+    switch (difficulty) {
+      case 'casual':
+        maxRooms = 25;
+        break;
+      case 'long':
+        maxRooms = 50;
+        break;
+      case 'longer':
+        maxRooms = 100;
+        break;
+      default:
+        maxRooms = 100;
+    }
+
     generateRoom();
     updateRoomCounter();
   }
@@ -79,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function generateRoom() {
-    if (currentRoom > 100) {
+    if (currentRoom > maxRooms) {
       showWinScreen();
       return;
     }
@@ -145,10 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1500); 
   }
 
-  startButton.addEventListener('click', startGame);
+  startButton.addEventListener('click', showDifficultySelect);
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
-  restartButton.addEventListener('click', startGame);
+  restartButton.addEventListener('click', () => startGame('casual'));
   customizationButton.addEventListener('click', showCustomization);
   closeCustomizationButton.addEventListener('click', closeCustomization);
   spriteAButton.addEventListener('click', setSpriteA);
@@ -182,4 +208,9 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
     }
   });
+
+  casualButton.addEventListener('click', () => startGame('casual'));
+  longButton.addEventListener('click', () => startGame('long'));
+  longerButton.addEventListener('click', () => startGame('longer'));
 });
+
