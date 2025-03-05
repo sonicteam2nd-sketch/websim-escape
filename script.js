@@ -27,7 +27,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const casualButton = document.getElementById('casualButton');
   const longButton = document.getElementById('longButton');
   const longerButton = document.getElementById('longerButton');
-  const makeItStopButton = document.getElementById('makeItStopButton');
+  const defaultArrowColor = document.getElementById('defaultArrowColor');
+  const redArrowColor = document.getElementById('redArrowColor');
+  const greenArrowColor = document.getElementById('greenArrowColor');
+  const blueArrowColor = document.getElementById('blueArrowColor');
+  const yellowArrowColor = document.getElementById('yellowArrowColor');
+  const orangeArrowColor = document.getElementById('orangeArrowColor');
+  const pinkArrowColor = document.getElementById('pinkArrowColor');
+  const purpleArrowColor = document.getElementById('purpleArrowColor');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -35,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentSprite = 'spriteA';
   let maxRooms = 100;
   let difficulty = 'longer';
+  let arrowColor = 'rgba(255, 255, 255, 0.5)';
 
   function showDifficultySelect() {
     titleScreen.style.display = 'none';
@@ -60,9 +68,6 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'longer':
         maxRooms = 100;
-        break;
-      case 'makeItStop':
-        maxRooms = 150;
         break;
       default:
         maxRooms = 100;
@@ -176,6 +181,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1500); 
   }
 
+  function setArrowColor(color) {
+    arrowColor = color;
+    const arrows = document.querySelectorAll('.arrow path');
+    arrows.forEach(arrow => {
+      arrow.setAttribute('fill', color);
+    });
+  }
+
   startButton.addEventListener('click', showDifficultySelect);
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
@@ -185,6 +198,15 @@ document.addEventListener('DOMContentLoaded', () => {
   spriteAButton.addEventListener('click', setSpriteA);
   spriteBButton.addEventListener('click', setSpriteB);
   spriteCButton.addEventListener('click', setSpriteC);
+
+  defaultArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 255, 255, 0.5)'));
+  redArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 0, 0, 0.5)'));
+  greenArrowColor.addEventListener('click', () => setArrowColor('rgba(0, 255, 0, 0.5)'));
+  blueArrowColor.addEventListener('click', () => setArrowColor('rgba(0, 0, 255, 0.5)'));
+  yellowArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 255, 0, 0.5)'));
+  orangeArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 165, 0, 0.5)'));
+  pinkArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 192, 203, 0.5)'));
+  purpleArrowColor.addEventListener('click', () => setArrowColor('rgba(128, 0, 128, 0.5)'));
 
   arrows.forEach(arrow => {
     arrow.addEventListener('click', () => {
@@ -217,5 +239,4 @@ document.addEventListener('DOMContentLoaded', () => {
   casualButton.addEventListener('click', () => startGame('casual'));
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
-  makeItStopButton.addEventListener('click', () => startGame('makeItStop'));
 });
