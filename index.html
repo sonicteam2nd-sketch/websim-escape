@@ -5,20 +5,20 @@
     body {
       margin: 0;
       overflow: hidden;
-      background-color: #222;
+      background-color: var(--background-color, #222);
       display: flex;
       justify-content: center;
       align-items: center;
       height: 100vh;
       font-family: sans-serif;
-      color: #fff;
+      color: var(--text-color, #fff);
     }
 
     #gameContainer {
       position: relative;
       width: 800px;
       height: 600px;
-      border: 1px solid #fff;
+      border: 1px solid var(--border-color, #fff);
       overflow: hidden;
     }
 
@@ -44,8 +44,8 @@
     #titleScreen button {
       padding: 10px 20px;
       font-size: 1.2em;
-      background-color: #4CAF50;
-      color: white;
+      background-color: var(--button-color, #4CAF50);
+      color: var(--button-text-color, white);
       border: none;
       cursor: pointer;
       margin: 5px;
@@ -72,8 +72,8 @@
     #difficultySelectScreen button {
       padding: 10px 20px;
       font-size: 1.2em;
-      background-color: #4CAF50;
-      color: white;
+      background-color: var(--button-color, #4CAF50);
+      color: var(--button-text-color, white);
       border: none;
       cursor: pointer;
       margin: 5px;
@@ -124,8 +124,8 @@
       width: 60px;
       height: 60px;
       font-size: 1.5em;
-      background-color: #333;
-      color: white;
+      background-color: var(--mobile-button-color, #333);
+      color: var(--button-text-color, white);
       border: none;
       cursor: pointer;
       padding: 0;
@@ -162,7 +162,7 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background-color: #333;
+      background-color: var(--room-color, #333);
       transition: opacity 0.5s ease;
     }
 
@@ -233,15 +233,15 @@
     }
 
     .arrow path {
-      fill: rgba(255, 255, 255, 0.5);
+      fill: var(--arrow-color, rgba(255, 255, 255, 0.5));
     }
 
     .arrow.brightest path {
-      fill: rgba(255, 255, 255, 1);
+      fill: var(--arrow-brightest-color, rgba(255, 255, 255, 1));
     }
 
     .arrow:hover path {
-      fill: rgba(255, 255, 255, 0.8);
+      fill: var(--arrow-hover-color, rgba(255, 255, 255, 0.8));
     }
 
     #roomCounter {
@@ -307,8 +307,8 @@
     #customizationScreen button {
       padding: 10px 20px;
       font-size: 1.2em;
-      background-color: #4CAF50;
-      color: white;
+      background-color: var(--button-color, #4CAF50);
+      color: var(--button-text-color, white);
       border: none;
       cursor: pointer;
       margin: 5px;

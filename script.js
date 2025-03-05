@@ -181,6 +181,112 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1500); 
   }
 
+  function setTheme(theme) {
+    let backgroundColor = '#222';
+    let textColor = '#fff';
+    let borderColor = '#fff';
+    let buttonColor = '#4CAF50';
+    let buttonTextColor = 'white';
+    let mobileButtonColor = '#333';
+    let roomColor = '#333';
+    let arrowColor = 'rgba(255, 255, 255, 0.5)';
+    let arrowBrightestColor = 'rgba(255, 255, 255, 1)';
+    let arrowHoverColor = 'rgba(255, 255, 255, 0.8)';
+
+    switch (theme) {
+      case 'red':
+        backgroundColor = '#440000';
+        textColor = '#FFDDDD';
+        borderColor = '#FFDDDD';
+        buttonColor = '#880000';
+        mobileButtonColor = '#660000';
+        roomColor = '#660000';
+        arrowColor = 'rgba(255, 0, 0, 0.5)';
+        arrowBrightestColor = 'rgba(255, 0, 0, 1)';
+        arrowHoverColor = 'rgba(255, 100, 100, 0.8)';
+        break;
+      case 'green':
+        backgroundColor = '#004400';
+        textColor = '#DDFFDD';
+        borderColor = '#DDFFDD';
+        buttonColor = '#008800';
+        mobileButtonColor = '#006600';
+        roomColor = '#006600';
+        arrowColor = 'rgba(0, 255, 0, 0.5)';
+        arrowBrightestColor = 'rgba(0, 255, 0, 1)';
+        arrowHoverColor = 'rgba(100, 255, 100, 0.8)';
+        break;
+      case 'blue':
+        backgroundColor = '#000044';
+        textColor = '#DDDDFF';
+        borderColor = '#DDDDFF';
+        buttonColor = '#000088';
+        mobileButtonColor = '#000066';
+        roomColor = '#000066';
+        arrowColor = 'rgba(0, 0, 255, 0.5)';
+        arrowBrightestColor = 'rgba(0, 0, 255, 1)';
+        arrowHoverColor = 'rgba(100, 100, 255, 0.8)';
+        break;
+      case 'yellow':
+        backgroundColor = '#444400';
+        textColor = '#FFFFDD';
+        borderColor = '#FFFFDD';
+        buttonColor = '#888800';
+        mobileButtonColor = '#666600';
+        roomColor = '#666600';
+        arrowColor = 'rgba(255, 255, 0, 0.5)';
+        arrowBrightestColor = 'rgba(255, 255, 0, 1)';
+        arrowHoverColor = 'rgba(255, 255, 100, 0.8)';
+        break;
+      case 'orange':
+        backgroundColor = '#442200';
+        textColor = '#FFDDBB';
+        borderColor = '#FFDDBB';
+        buttonColor = '#884400';
+        mobileButtonColor = '#663300';
+        roomColor = '#663300';
+        arrowColor = 'rgba(255, 165, 0, 0.5)';
+        arrowBrightestColor = 'rgba(255, 165, 0, 1)';
+        arrowHoverColor = 'rgba(255, 200, 100, 0.8)';
+        break;
+      case 'pink':
+        backgroundColor = '#440022';
+        textColor = '#FFDDEE';
+        borderColor = '#FFDDEE';
+        buttonColor = '#880044';
+        mobileButtonColor = '#660033';
+        roomColor = '#660033';
+        arrowColor = 'rgba(255, 192, 203, 0.5)';
+        arrowBrightestColor = 'rgba(255, 192, 203, 1)';
+        arrowHoverColor = 'rgba(255, 220, 230, 0.8)';
+        break;
+      case 'purple':
+        backgroundColor = '#220044';
+        textColor = '#EEDDFF';
+        borderColor = '#EEDDFF';
+        buttonColor = '#440088';
+        mobileButtonColor = '#330066';
+        roomColor = '#330066';
+        arrowColor = 'rgba(128, 0, 128, 0.5)';
+        arrowBrightestColor = 'rgba(128, 0, 128, 1)';
+        arrowHoverColor = 'rgba(180, 100, 180, 0.8)';
+        break;
+      default:
+        break;
+    }
+
+    document.documentElement.style.setProperty('--background-color', backgroundColor);
+    document.documentElement.style.setProperty('--text-color', textColor);
+    document.documentElement.style.setProperty('--border-color', borderColor);
+    document.documentElement.style.setProperty('--button-color', buttonColor);
+    document.documentElement.style.setProperty('--button-text-color', buttonTextColor);
+    document.documentElement.style.setProperty('--mobile-button-color', mobileButtonColor);
+    document.documentElement.style.setProperty('--room-color', roomColor);
+    document.documentElement.style.setProperty('--arrow-color', arrowColor);
+    document.documentElement.style.setProperty('--arrow-brightest-color', arrowBrightestColor);
+    document.documentElement.style.setProperty('--arrow-hover-color', arrowHoverColor);
+  }
+
   function setArrowColor(color) {
     arrowColor = color;
     const arrows = document.querySelectorAll('.arrow path');
@@ -199,14 +305,14 @@ document.addEventListener('DOMContentLoaded', () => {
   spriteBButton.addEventListener('click', setSpriteB);
   spriteCButton.addEventListener('click', setSpriteC);
 
-  defaultArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 255, 255, 0.5)'));
-  redArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 0, 0, 0.5)'));
-  greenArrowColor.addEventListener('click', () => setArrowColor('rgba(0, 255, 0, 0.5)'));
-  blueArrowColor.addEventListener('click', () => setArrowColor('rgba(0, 0, 255, 0.5)'));
-  yellowArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 255, 0, 0.5)'));
-  orangeArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 165, 0, 0.5)'));
-  pinkArrowColor.addEventListener('click', () => setArrowColor('rgba(255, 192, 203, 0.5)'));
-  purpleArrowColor.addEventListener('click', () => setArrowColor('rgba(128, 0, 128, 0.5)'));
+  defaultArrowColor.addEventListener('click', () => setTheme('default'));
+  redArrowColor.addEventListener('click', () => setTheme('red'));
+  greenArrowColor.addEventListener('click', () => setTheme('green'));
+  blueArrowColor.addEventListener('click', () => setTheme('blue'));
+  yellowArrowColor.addEventListener('click', () => setTheme('yellow'));
+  orangeArrowColor.addEventListener('click', () => setTheme('orange'));
+  pinkArrowColor.addEventListener('click', () => setTheme('pink'));
+  purpleArrowColor.addEventListener('click', () => setTheme('purple'));
 
   arrows.forEach(arrow => {
     arrow.addEventListener('click', () => {
