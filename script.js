@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const casualButton = document.getElementById('casualButton');
   const longButton = document.getElementById('longButton');
   const longerButton = document.getElementById('longerButton');
+  const makeItStopButton = document.getElementById('makeItStopButton');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -59,6 +60,9 @@ document.addEventListener('DOMContentLoaded', () => {
         break;
       case 'longer':
         maxRooms = 100;
+        break;
+      case 'makeItStop':
+        maxRooms = 150;
         break;
       default:
         maxRooms = 100;
@@ -213,4 +217,5 @@ document.addEventListener('DOMContentLoaded', () => {
   casualButton.addEventListener('click', () => startGame('casual'));
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
+  makeItStopButton.addEventListener('click', () => startGame('makeItStop'));
 });
