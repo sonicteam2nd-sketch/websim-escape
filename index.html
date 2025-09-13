@@ -336,8 +336,7 @@
       display: none;
       position: absolute;
       bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
+      right: 20px; /* Moved to bottom right */
       padding: 15px 30px;
       font-size: 1.5em;
       background-color: var(--button-color, #8B4513); /* Brown color for wood */
@@ -346,6 +345,7 @@
       border-radius: 5px;
       cursor: pointer;
       z-index: 3;
+      pointer-events: auto; /* Allow interaction */
     }
 
     .barricade {
