@@ -84,7 +84,7 @@ export function resetGame() {
       break;
     case 'dragged':
       gameConfig.maxRooms = 200;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 180; // Adjusted time for more rooms
+      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 240; // Adjusted time for more rooms
       break;
     default:
       gameConfig.maxRooms = 100;
@@ -240,7 +240,7 @@ function transitionToNextRoom() {
         case 'casual': gameConfig.timeLeft = 60; break;
         case 'long': gameConfig.timeLeft = 90; break;
         case 'longer': gameConfig.timeLeft = 120; break;
-        case 'dragged': gameConfig.timeLeft = 180; break; // Added for new difficulty
+        case 'dragged': gameConfig.timeLeft = 240; break; // Added for new difficulty
         default: gameConfig.timeLeft = 120;
       }
       timerDisplayElement.textContent = `Time: ${gameConfig.timeLeft}s`;
