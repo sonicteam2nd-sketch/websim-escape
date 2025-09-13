@@ -3,7 +3,7 @@ import { showScreen, hideScreen, setupInitialScreen } from './screenManager.js';
 import { applyTheme, applySprite, setSelectedGamemodeButton } from './customizationManager.js';
 import { playSound, loadSoundEffect } from './soundManager.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   const gameContainer = document.getElementById('gameContainer');
   const player = document.getElementById('player');
   const arrows = document.querySelectorAll('.arrow');
@@ -11,13 +11,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const barricadeButton = document.getElementById('barricadeButton');
   const winScreenText = document.getElementById('winScreenText');
 
+  setupInitialScreen(); // Show loading screen initially
+
   // Load sound effects
-  loadSoundEffect('jumpscare', '/jumpscare.mp3');
-  loadSoundEffect('blast', '/blast.mp3');
+  await loadSoundEffect('jumpscare', '/jumpscare.mp3');
+  await loadSoundEffect('blast', '/blast.mp3');
 
   // Initialize game state and UI
   initializeGame(player, arrows, mobileControls, barricadeButton, winScreenText);
-  setupInitialScreen(); // Show title screen initially
+  
+  // After everything is loaded and initialized, show the title screen
+  hideScreen('loadingScreen');
+  showScreen('titleScreen');
 
   // Event Listeners for Title Screen
   document.getElementById('startButton').addEventListener('click', () => showScreen('difficultySelectScreen'));

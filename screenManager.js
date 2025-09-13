@@ -1,6 +1,7 @@
 // Manages which screen is visible
 
 const screens = {
+    loadingScreen: document.getElementById('loadingScreen'),
     titleScreen: document.getElementById('titleScreen'),
     difficultySelectScreen: document.getElementById('difficultySelectScreen'),
     settingsScreen: document.getElementById('settingsScreen'),
@@ -38,9 +39,9 @@ export function hideScreen(screenName) {
 }
 
 export function setupInitialScreen() {
-    // Hide all screens initially, then show the title screen
+    // Hide all screens initially, then show the loading screen
     Object.values(screens).forEach(screen => {
         if (screen) screen.style.display = 'none';
     });
-    showScreen('titleScreen');
+    showScreen('loadingScreen');
 }
