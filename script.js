@@ -38,14 +38,55 @@ document.addEventListener('DOMContentLoaded', () => {
   const instructionsButton = document.getElementById('instructionsButton');
   const winScreenText = document.getElementById('winScreenText');
 
+  // Gamemode elements
+  const gamemodeCasualButton = document.getElementById('gamemodeCasualButton');
+  const gamemodeTimeCrunchButton = document.getElementById('gamemodeTimeCrunchButton');
+  const gamemodeBarricadeButton = document.getElementById('gamemodeBarricadeButton');
+  const gamemodeTotemButton = document.getElementById('gamemodeTotemButton');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const barricadeButton = document.getElementById('barricadeButton');
+  const barricades = document.querySelectorAll('.barricade');
+  const totemAnimation = document.getElementById('totemAnimation');
+
   let currentRoom = 1;
   let correctDirection = null;
   let transitioning = false;
   let currentSprite = 'spriteA';
   let maxRooms = 100;
   let difficulty = 'longer';
-  let arrowColor = 'rgba(255, 255, 255, 0.5)';
+  let arrowColor = 'rgba(255, 255, 255, 0.5)'; // Not strictly used now, but kept for consistency
   let lastDirection = null; // Track the last correct direction
+
+  let currentGamemode = 'casual'; // Default gamemode
+  let timeLeft = 0;
+  let timerInterval = null;
+  let hasTotem = false;
+  let roomHasBarricades = false;
+  let barricadesRemoved = false;
+
+  const JUMPSCARE_SOUND = new AudioContext();
+  const JUMPSCARE_BLAST_SOUND = new AudioContext();
+  let jumpScareBuffer;
+  let jumpScareBlastBuffer;
+
+  // Load sound effects
+  async function loadSound(url, context) {
+    const response = await fetch(url);
+    const arrayBuffer = await response.arrayBuffer();
+    return await context.decodeAudioData(arrayBuffer);
+  }
+
+  // Play sound effect
+  function playSound(buffer, context) {
+    if (!buffer) return;
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(context.destination);
+    source.start(0);
+  }
+
+  loadSound('/jumpscare.mp3', JUMPSCARE_SOUND).then(buffer => { jumpScareBuffer = buffer; });
+  loadSound('/blast.mp3', JUMPSCARE_BLAST_SOUND).then(buffer => { jumpScareBlastBuffer = buffer; });
 
   function showDifficultySelect() {
     titleScreen.style.display = 'none';
@@ -60,22 +101,43 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileControls.style.display = 'grid';
     jumpScare.style.display = 'none';
     customizationScreen.style.display = 'none';
+    totemAnimation.style.display = 'none';
+
     currentRoom = 1;
     lastDirection = null; // Reset last direction for a new game
     difficulty = selectedDifficulty; // Store the selected difficulty
+    barricadesRemoved = false; // Reset barricades state
 
     switch (difficulty) {
       case 'casual':
         maxRooms = 25;
+        if (currentGamemode === 'timeCrunch') timeLeft = 60; // 60 seconds for casual
         break;
       case 'long':
         maxRooms = 50;
+        if (currentGamemode === 'timeCrunch') timeLeft = 90; // 90 seconds for long
         break;
       case 'longer':
         maxRooms = 100;
+        if (currentGamemode === 'timeCrunch') timeLeft = 120; // 120 seconds for longer
         break;
       default:
         maxRooms = 100;
+        if (currentGamemode === 'timeCrunch') timeLeft = 120;
+    }
+
+    if (currentGamemode === 'timeCrunch') {
+      timerDisplay.style.display = 'block';
+      startTimer();
+    } else {
+      timerDisplay.style.display = 'none';
+      stopTimer();
+    }
+
+    if (currentGamemode === 'totem') {
+      hasTotem = true;
+    } else {
+      hasTotem = false;
     }
 
     generateRoom();
@@ -119,6 +181,34 @@ document.addEventListener('DOMContentLoaded', () => {
     currentSprite = 'spriteC';
   }
 
+  function setGamemode(gamemode) {
+    currentGamemode = gamemode;
+    // Visually indicate selected gamemode, e.g., by adding a class
+    document.querySelectorAll('#customizationScreen button[data-gamemode]').forEach(btn => {
+      btn.classList.remove('selected-gamemode'); // You'd need to add a CSS class for this
+    });
+    document.querySelector(`#gamemode${gamemode.charAt(0).toUpperCase() + gamemode.slice(1)}Button`).classList.add('selected-gamemode');
+  }
+
+  function startTimer() {
+    stopTimer(); // Clear any existing timer
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = `Time: ${timeLeft}s`;
+      if (timeLeft <= 0) {
+        stopTimer();
+        triggerJumpScare();
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
   function generateRoom() {
     if (currentRoom > maxRooms) {
       showWinScreen();
@@ -126,6 +216,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     arrows.forEach(arrow => arrow.classList.remove('brightest'));
+    barricades.forEach(barricade => barricade.style.display = 'none');
+    barricadeButton.style.display = 'none';
+    roomHasBarricades = false;
+    barricadesRemoved = false;
 
     const directions = ['up', 'down', 'left', 'right'];
     let possibleDirections = [...directions];
@@ -160,16 +254,60 @@ document.addEventListener('DOMContentLoaded', () => {
     const correctArrow = document.querySelector(`.arrow[data-direction="${correctDirection}"]`);
     correctArrow.classList.add('brightest');
 
+    // Barricade Gamemode Logic
+    if (currentGamemode === 'barricade' && Math.random() < 0.5) { // 50% chance for barricades
+      roomHasBarricades = true;
+      arrows.forEach(arrow => arrow.style.pointerEvents = 'none'); // Disable arrows
+      barricadeButton.style.display = 'block';
+      
+      // Display barricades on all exits
+      barricades.forEach(barricade => {
+        barricade.style.display = 'block';
+      });
+    } else {
+      arrows.forEach(arrow => arrow.style.pointerEvents = 'auto'); // Enable arrows
+    }
+
     console.log(`Room ${currentRoom}: Correct direction is ${correctDirection}`);
+  }
+
+  function removeBarricades() {
+    if (currentGamemode === 'barricade' && roomHasBarricades) {
+      barricades.forEach(barricade => barricade.style.display = 'none');
+      barricadeButton.style.display = 'none';
+      arrows.forEach(arrow => arrow.style.pointerEvents = 'auto'); // Re-enable arrows
+      barricadesRemoved = true;
+    }
   }
 
   function checkDirection(selectedDirection) {
     if (transitioning) return;
+    if (currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved) {
+      // Cannot move until barricades are removed
+      return;
+    }
 
     if (selectedDirection === correctDirection) {
       transitionToNextRoom();
     } else {
-      triggerJumpScare();
+      if (currentGamemode === 'totem' && hasTotem) {
+        // Trigger totem animation and give a second chance
+        hasTotem = false; // Totem is used
+        stopTimer(); // Pause timer for animation
+        totemAnimation.style.display = 'flex';
+        playSound(jumpScareBlastBuffer, JUMPSCARE_BLAST_SOUND);
+
+        setTimeout(() => {
+          totemAnimation.style.display = 'none';
+          room.classList.remove('fade-out'); // Ensure room is visible
+          transitioning = false;
+          // Regenerate room, essentially giving a fresh start in the same room
+          if (currentGamemode === 'timeCrunch') startTimer(); // Resume timer
+          generateRoom();
+        }, 1500); // Duration of the totem animation
+      } else {
+        triggerJumpScare();
+      }
     }
   }
 
@@ -177,10 +315,25 @@ document.addEventListener('DOMContentLoaded', () => {
     transitioning = true;
     room.classList.add('fade-out');
 
+    if (currentGamemode === 'timeCrunch') {
+      stopTimer(); // Stop timer during transition
+    }
+
     setTimeout(() => {
       currentRoom++;
       updateRoomCounter();
       room.classList.remove('fade-out');
+      if (currentGamemode === 'timeCrunch') {
+        // Reset timer for new room in Time Crunch
+        switch (difficulty) {
+          case 'casual': timeLeft = 60; break;
+          case 'long': timeLeft = 90; break;
+          case 'longer': timeLeft = 120; break;
+          default: timeLeft = 120;
+        }
+        timerDisplay.textContent = `Time: ${timeLeft}s`;
+        startTimer();
+      }
       generateRoom();
       transitioning = false;
     }, 500);
@@ -191,8 +344,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function showWinScreen() {
+    stopTimer();
     room.style.display = 'none';
     mobileControls.style.display = 'none';
+    timerDisplay.style.display = 'none';
+    barricadeButton.style.display = 'none';
     winScreenText.textContent = `You Escaped All ${maxRooms} Rooms!`; // Update text
     winScreen.style.display = 'flex';
     setTimeout(() => {
@@ -202,16 +358,20 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function triggerJumpScare() {
+    stopTimer();
     room.style.display = 'none';
     mobileControls.style.display = 'none';
+    timerDisplay.style.display = 'none';
+    barricadeButton.style.display = 'none';
     jumpScare.style.display = 'flex';
+    playSound(jumpScareBuffer, JUMPSCARE_SOUND);
 
     setTimeout(() => {
       titleScreen.style.display = 'flex';
       jumpScare.style.display = 'none';
       currentRoom = 1;
       updateRoomCounter();
-    }, 1500); 
+    }, 1500);
   }
 
   function setTheme(theme) {
@@ -225,6 +385,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let arrowColor = 'rgba(255, 255, 255, 0.5)';
     let arrowBrightestColor = 'rgba(255, 255, 255, 1)';
     let arrowHoverColor = 'rgba(255, 255, 255, 0.8)';
+    let barricadeColor = '#8B4513';
+    let barricadeBorderColor = '#5a2c0f';
 
     switch (theme) {
       case 'red':
@@ -237,6 +399,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(255, 0, 0, 0.5)';
         arrowBrightestColor = 'rgba(255, 0, 0, 1)';
         arrowHoverColor = 'rgba(255, 100, 100, 0.8)';
+        barricadeColor = '#A0522D'; // Sienna
+        barricadeBorderColor = '#8B4513'; // SaddleBrown
         break;
       case 'green':
         backgroundColor = '#004400';
@@ -248,6 +412,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(0, 255, 0, 0.5)';
         arrowBrightestColor = 'rgba(0, 255, 0, 1)';
         arrowHoverColor = 'rgba(100, 255, 100, 0.8)';
+        barricadeColor = '#556B2F'; // DarkOliveGreen
+        barricadeBorderColor = '#6B8E23'; // OliveDrab
         break;
       case 'blue':
         backgroundColor = '#000044';
@@ -259,6 +425,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(0, 0, 255, 0.5)';
         arrowBrightestColor = 'rgba(0, 0, 255, 1)';
         arrowHoverColor = 'rgba(100, 100, 255, 0.8)';
+        barricadeColor = '#4682B4'; // SteelBlue
+        barricadeBorderColor = '#191970'; // MidnightBlue
         break;
       case 'yellow':
         backgroundColor = '#444400';
@@ -270,6 +438,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(255, 255, 0, 0.5)';
         arrowBrightestColor = 'rgba(255, 255, 0, 1)';
         arrowHoverColor = 'rgba(255, 255, 100, 0.8)';
+        barricadeColor = '#B8860B'; // DarkGoldenrod
+        barricadeBorderColor = '#DAA520'; // Goldenrod
         break;
       case 'orange':
         backgroundColor = '#442200';
@@ -281,6 +451,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(255, 165, 0, 0.5)';
         arrowBrightestColor = 'rgba(255, 165, 0, 1)';
         arrowHoverColor = 'rgba(255, 200, 100, 0.8)';
+        barricadeColor = '#D2691E'; // Chocolate
+        barricadeBorderColor = '#B5651D'; // Peru
         break;
       case 'pink':
         backgroundColor = '#440022';
@@ -292,6 +464,8 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(255, 192, 203, 0.5)';
         arrowBrightestColor = 'rgba(255, 192, 203, 1)';
         arrowHoverColor = 'rgba(255, 220, 230, 0.8)';
+        barricadeColor = '#C71585'; // MediumVioletRed
+        barricadeBorderColor = '#FF69B4'; // HotPink
         break;
       case 'purple':
         backgroundColor = '#220044';
@@ -303,8 +477,11 @@ document.addEventListener('DOMContentLoaded', () => {
         arrowColor = 'rgba(128, 0, 128, 0.5)';
         arrowBrightestColor = 'rgba(128, 0, 128, 1)';
         arrowHoverColor = 'rgba(180, 100, 180, 0.8)';
+        barricadeColor = '#800080'; // Purple
+        barricadeBorderColor = '#4B0082'; // Indigo
         break;
       default:
+        // Default theme values already set
         break;
     }
 
@@ -318,6 +495,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.setProperty('--arrow-color', arrowColor);
     document.documentElement.style.setProperty('--arrow-brightest-color', arrowBrightestColor);
     document.documentElement.style.setProperty('--arrow-hover-color', arrowHoverColor);
+    document.documentElement.style.setProperty('--barricade-color', barricadeColor);
+    document.documentElement.style.setProperty('--barricade-border-color', barricadeBorderColor);
   }
 
   startButton.addEventListener('click', showDifficultySelect);
@@ -329,7 +508,24 @@ document.addEventListener('DOMContentLoaded', () => {
   spriteAButton.addEventListener('click', setSpriteA);
   spriteBButton.addEventListener('click', setSpriteB);
   spriteCButton.addEventListener('click', setSpriteC);
-  instructionsButton.addEventListener('click', () => alert('Instructions: Navigate through rooms by selecting the brightest arrow. Choose wisely, a wrong turn will lead to a jump scare!'));
+  instructionsButton.addEventListener('click', () => {
+    let instructionsText = 'Instructions: Navigate through rooms by selecting the brightest arrow. Choose wisely, a wrong turn will lead to a jump scare!';
+    if (currentGamemode === 'timeCrunch') {
+      instructionsText += '\n\nTime Crunch: Beat the game before the timer runs out!';
+    } else if (currentGamemode === 'barricade') {
+      instructionsText += '\n\nBarricade: Some rooms will have barricades. Press the "🪓" button to break them before choosing a direction.';
+    } else if (currentGamemode === 'totem') {
+      instructionsText += '\n\nTotem: You get one second chance! If you make a wrong move, the creature is blasted away and you can try again. A second mistake is game over.';
+    }
+    alert(instructionsText);
+  });
+
+  // Gamemode selection listeners
+  gamemodeCasualButton.addEventListener('click', () => setGamemode('casual'));
+  gamemodeTimeCrunchButton.addEventListener('click', () => setGamemode('timeCrunch'));
+  gamemodeBarricadeButton.addEventListener('click', () => setGamemode('barricade'));
+  gamemodeTotemButton.addEventListener('click', () => setGamemode('totem'));
+  barricadeButton.addEventListener('click', removeBarricades);
 
   defaultArrowColor.addEventListener('click', () => setTheme('default'));
   redArrowColor.addEventListener('click', () => setTheme('red'));
@@ -352,19 +548,29 @@ document.addEventListener('DOMContentLoaded', () => {
   rightButton.addEventListener('click', () => checkDirection('right'));
 
   document.addEventListener('keydown', (event) => {
-    switch (event.key) {
-      case 'ArrowUp':
-        checkDirection('up');
-        break;
-      case 'ArrowDown':
-        checkDirection('down');
-        break;
-      case 'ArrowLeft':
-        checkDirection('left');
-        break;
-      case 'ArrowRight':
-        checkDirection('right');
-        break;
+    // Only allow keyboard controls if no special screen is active (title, settings, customization, difficulty, win, jumpscare)
+    const isGameActive = room.style.display === 'block' && jumpScare.style.display === 'none' && totemAnimation.style.display === 'none';
+    const canMove = currentGamemode !== 'barricade' || (currentGamemode === 'barricade' && barricadesRemoved);
+
+    if (isGameActive && canMove && !transitioning) {
+      switch (event.key) {
+        case 'ArrowUp':
+          checkDirection('up');
+          break;
+        case 'ArrowDown':
+          checkDirection('down');
+          break;
+        case 'ArrowLeft':
+          checkDirection('left');
+          break;
+        case 'ArrowRight':
+          checkDirection('right');
+          break;
+      }
+    }
+    // Handle barricade button for keyboard
+    if (isGameActive && currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved && event.key === 'x') { // 'x' as an example key for barricade
+      removeBarricades();
     }
   });
 

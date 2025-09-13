@@ -313,6 +313,109 @@
       cursor: pointer;
       margin: 5px;
     }
+
+    #gameOverlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none; /* Allows clicks to pass through to arrows */
+      z-index: 2; /* Above room, below jump scare */
+    }
+
+    #timerDisplay {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 1.5em;
+      color: var(--text-color, #fff);
+    }
+
+    #barricadeButton {
+      display: none;
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 30px;
+      font-size: 1.5em;
+      background-color: var(--button-color, #8B4513); /* Brown color for wood */
+      color: var(--button-text-color, white);
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .barricade {
+      position: absolute;
+      background-color: var(--barricade-color, #8B4513); /* Wood color */
+      border: 2px solid var(--barricade-border-color, #5a2c0f);
+      box-sizing: border-box;
+      z-index: 1; /* Below arrows */
+      display: none;
+    }
+
+    .barricade.up {
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 50px;
+    }
+
+    .barricade.down {
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 50px;
+    }
+
+    .barricade.left {
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 50px;
+    }
+
+    .barricade.right {
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 50px;
+    }
+
+    .totem-animation {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.9);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 6;
+      animation: totemEffect 1s forwards;
+    }
+
+    .totem-animation img {
+      max-width: 80%;
+      max-height: 80%;
+      opacity: 0;
+      transform: scale(0.5);
+      animation: blastAway 1s forwards;
+    }
+
+    @keyframes totemEffect {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes blastAway {
+      0% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(2); }
+    }
   </style>
 </head>
 <body>
@@ -355,11 +458,22 @@
       <button id="orangeArrowColor">Orange</button>
       <button id="pinkArrowColor">Pink</button>
       <button id="purpleArrowColor">Purple</button>
+
+      <h2>Select Gamemode</h2>
+      <button id="gamemodeCasualButton" data-gamemode="casual">Casual</button>
+      <button id="gamemodeTimeCrunchButton" data-gamemode="timeCrunch">Time Crunch</button>
+      <button id="gamemodeBarricadeButton" data-gamemode="barricade">Barricade</button>
+      <button id="gamemodeTotemButton" data-gamemode="totem">Totem</button>
+
       <button id="closeCustomizationButton">Close Customization</button>
     </div>
 
     <div id="room">
       <div id="player"></div>
+      <div class="barricade up" data-direction="up"></div>
+      <div class="barricade down" data-direction="down"></div>
+      <div class="barricade left" data-direction="left"></div>
+      <div class="barricade right" data-direction="right"></div>
       <div class="arrow up" data-direction="up">
         <svg viewBox="0 0 100 100">
           <path d="M50 0 L0 100 L100 100 Z" />
@@ -383,6 +497,11 @@
       <div id="roomCounter">Room: 1</div>
     </div>
 
+    <div id="gameOverlay">
+      <div id="timerDisplay"></div>
+      <button id="barricadeButton">🪓</button>
+    </div>
+
     <div id="winScreen">
       <h2 id="winScreenText"></h2>
       <button id="restartButton">Restart</button>
@@ -397,6 +516,10 @@
 
     <div id="jumpScare">
       <img src="/IMG_1478.jpeg" alt="Jump Scare">
+    </div>
+
+    <div id="totemAnimation" class="totem-animation">
+      <img src="/IMG_1478.jpeg" alt="Jump Scare Blasted Away">
     </div>
   </div>
 
