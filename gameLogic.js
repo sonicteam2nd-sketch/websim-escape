@@ -216,6 +216,7 @@ export function checkDirection(selectedDirection) {
 
       setTimeout(() => {
         hideScreen('totemAnimation');
+        showScreen('room'); // Ensure room is visible again
         roomElement.classList.remove('fade-out');
         gameConfig.transitioning = false;
         if (gameConfig.isTimeCrunch) startTimer();
