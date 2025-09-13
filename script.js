@@ -106,7 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
     currentRoom = 1;
     lastDirection = null; // Reset last direction for a new game
     difficulty = selectedDifficulty; // Store the selected difficulty
-    barricadesRemoved = false; // Reset barricades state
+    barricadesRemoved = false; // Reset barricades state at start of game
+    roomHasBarricades = false; // Reset barricades state at start of game
 
     switch (difficulty) {
       case 'casual':
@@ -215,11 +216,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    arrows.forEach(arrow => arrow.classList.remove('brightest'));
+    arrows.forEach(arrow => {
+      arrow.classList.remove('brightest');
+      arrow.style.pointerEvents = 'auto'; // Re-enable all arrows by default for the new room
+    });
     barricades.forEach(barricade => barricade.style.display = 'none');
     barricadeButton.style.display = 'none';
     roomHasBarricades = false;
-    barricadesRemoved = false;
+    barricadesRemoved = false; // Reset for each new room
 
     const directions = ['up', 'down', 'left', 'right'];
     let possibleDirections = [...directions];
@@ -257,7 +261,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Barricade Gamemode Logic
     if (currentGamemode === 'barricade' && Math.random() < 0.5) { // 50% chance for barricades
       roomHasBarricades = true;
-      arrows.forEach(arrow => arrow.style.pointerEvents = 'none'); // Disable arrows
+      arrows.forEach(arrow => arrow.style.pointerEvents = 'none'); // Disable arrows until barricades are removed
+      mobileControls.querySelectorAll('button').forEach(btn => btn.style.pointerEvents = 'none'); // Disable mobile controls
       barricadeButton.style.display = 'block';
       
       // Display barricades on all exits
@@ -266,17 +271,20 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     } else {
       arrows.forEach(arrow => arrow.style.pointerEvents = 'auto'); // Enable arrows
+      mobileControls.querySelectorAll('button').forEach(btn => btn.style.pointerEvents = 'auto'); // Enable mobile controls
     }
 
     console.log(`Room ${currentRoom}: Correct direction is ${correctDirection}`);
   }
 
   function removeBarricades() {
-    if (currentGamemode === 'barricade' && roomHasBarricades) {
+    if (currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved) {
       barricades.forEach(barricade => barricade.style.display = 'none');
       barricadeButton.style.display = 'none';
       arrows.forEach(arrow => arrow.style.pointerEvents = 'auto'); // Re-enable arrows
-      barricadesRemoved = true;
+      mobileControls.querySelectorAll('button').forEach(btn => btn.style.pointerEvents = 'auto'); // Re-enable mobile controls
+      barricadesRemoved = true; // Mark barricades as removed for this room
+      console.log('Barricades removed!');
     }
   }
 
@@ -284,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (transitioning) return;
     if (currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved) {
       // Cannot move until barricades are removed
+      console.log('Barricades block the way! Press the axe button.');
       return;
     }
 
@@ -351,10 +360,11 @@ document.addEventListener('DOMContentLoaded', () => {
     barricadeButton.style.display = 'none';
     winScreenText.textContent = `You Escaped All ${maxRooms} Rooms!`; // Update text
     winScreen.style.display = 'flex';
-    setTimeout(() => {
-      titleScreen.style.display = 'flex';
-      winScreen.style.display = 'none';
-    }, 1500);
+    // No auto-return to title, user clicks restart
+    // setTimeout(() => {
+    //   titleScreen.style.display = 'flex';
+    //   winScreen.style.display = 'none';
+    // }, 1500);
   }
 
   function triggerJumpScare() {
@@ -369,7 +379,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       titleScreen.style.display = 'flex';
       jumpScare.style.display = 'none';
-      currentRoom = 1;
+      currentRoom = 1; // Reset room count on game over
       updateRoomCounter();
     }, 1500);
   }
@@ -502,7 +512,15 @@ document.addEventListener('DOMContentLoaded', () => {
   startButton.addEventListener('click', showDifficultySelect);
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
-  restartButton.addEventListener('click', () => startGame(difficulty)); // Use the stored difficulty
+  restartButton.addEventListener('click', () => {
+    winScreen.style.display = 'none'; // Hide win screen
+    titleScreen.style.display = 'flex'; // Show title screen
+    currentGamemode = 'casual'; // Reset gamemode for new game
+    hasTotem = false; // Reset totem
+    setGamemode('casual'); // Visually reset gamemode selection
+    // Optional: Reset theme to default here or keep last chosen theme
+    setTheme('default'); 
+  });
   customizationButton.addEventListener('click', showCustomization);
   closeCustomizationButton.addEventListener('click', closeCustomization);
   spriteAButton.addEventListener('click', setSpriteA);
@@ -513,7 +531,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentGamemode === 'timeCrunch') {
       instructionsText += '\n\nTime Crunch: Beat the game before the timer runs out!';
     } else if (currentGamemode === 'barricade') {
-      instructionsText += '\n\nBarricade: Some rooms will have barricades. Press the "🪓" button to break them before choosing a direction.';
+      instructionsText += '\n\nBarricade: Some rooms will have barricades. Press the "🪓" button or "X" key to break them before choosing a direction.';
     } else if (currentGamemode === 'totem') {
       instructionsText += '\n\nTotem: You get one second chance! If you make a wrong move, the creature is blasted away and you can try again. A second mistake is game over.';
     }
@@ -552,7 +570,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isGameActive = room.style.display === 'block' && jumpScare.style.display === 'none' && totemAnimation.style.display === 'none';
     const canMove = currentGamemode !== 'barricade' || (currentGamemode === 'barricade' && barricadesRemoved);
 
-    if (isGameActive && canMove && !transitioning) {
+    if (isGameActive && !transitioning) { // Always check for moves, barricade status checked in checkDirection
       switch (event.key) {
         case 'ArrowUp':
           checkDirection('up');
@@ -566,15 +584,19 @@ document.addEventListener('DOMContentLoaded', () => {
         case 'ArrowRight':
           checkDirection('right');
           break;
+        case 'x': // 'x' key for barricade
+          if (currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved) {
+            removeBarricades();
+          }
+          break;
       }
-    }
-    // Handle barricade button for keyboard
-    if (isGameActive && currentGamemode === 'barricade' && roomHasBarricades && !barricadesRemoved && event.key === 'x') { // 'x' as an example key for barricade
-      removeBarricades();
     }
   });
 
   casualButton.addEventListener('click', () => startGame('casual'));
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
+
+  // Initial setup for gamemode selection display
+  setGamemode('casual');
 });
