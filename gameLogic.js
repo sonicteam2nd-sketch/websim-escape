@@ -16,6 +16,7 @@ export const gameConfig = {
   barricadesRemoved: false,
   isTimeCrunch: false, // New flag for Time Crunch
   isBarricade: false, // New flag for Barricade
+  initialTime: 0, // Store initial time for Time Crunch
 };
 
 let playerElement;
@@ -72,26 +73,27 @@ export function resetGame() {
   switch (gameConfig.difficulty) {
     case 'casual':
       gameConfig.maxRooms = 25;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 60;
+      if (gameConfig.isTimeCrunch) gameConfig.initialTime = 60;
       break;
     case 'long':
       gameConfig.maxRooms = 50;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 90;
+      if (gameConfig.isTimeCrunch) gameConfig.initialTime = 90;
       break;
     case 'longer':
       gameConfig.maxRooms = 100;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 120;
+      if (gameConfig.isTimeCrunch) gameConfig.initialTime = 120;
       break;
     case 'dragged':
       gameConfig.maxRooms = 200;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 240; // Adjusted time for more rooms
+      if (gameConfig.isTimeCrunch) gameConfig.initialTime = 240; // Adjusted time for more rooms
       break;
     default:
       gameConfig.maxRooms = 100;
-      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 120;
+      if (gameConfig.isTimeCrunch) gameConfig.initialTime = 120;
   }
 
   if (gameConfig.isTimeCrunch) {
+    gameConfig.timeLeft = gameConfig.initialTime; // Set initial time
     timerDisplayElement.style.display = 'block';
     startTimer();
   } else {
@@ -227,25 +229,13 @@ function transitionToNextRoom() {
   gameConfig.transitioning = true;
   roomElement.classList.add('fade-out');
 
-  if (gameConfig.isTimeCrunch) {
-    stopTimer();
-  }
+  // No need to stop and restart timer here, and no need to reset timeLeft.
+  // The timer continues counting down globally for the entire game session.
 
   setTimeout(() => {
     gameConfig.currentRoom++;
     updateRoomCounter();
     roomElement.classList.remove('fade-out');
-    if (gameConfig.isTimeCrunch) {
-      switch (gameConfig.difficulty) {
-        case 'casual': gameConfig.timeLeft = 60; break;
-        case 'long': gameConfig.timeLeft = 90; break;
-        case 'longer': gameConfig.timeLeft = 120; break;
-        case 'dragged': gameConfig.timeLeft = 240; break; // Added for new difficulty
-        default: gameConfig.timeLeft = 120;
-      }
-      timerDisplayElement.textContent = `Time: ${gameConfig.timeLeft}s`;
-      startTimer();
-    }
     generateRoom();
     gameConfig.transitioning = false;
   }, 500);
