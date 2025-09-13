@@ -528,13 +528,14 @@ document.addEventListener('DOMContentLoaded', () => {
   spriteCButton.addEventListener('click', setSpriteC);
   instructionsButton.addEventListener('click', () => {
     let instructionsText = 'Instructions: Navigate through rooms by selecting the brightest arrow. Choose wisely, a wrong turn will lead to a jump scare!';
-    if (currentGamemode === 'timeCrunch') {
-      instructionsText += '\n\nTime Crunch: Beat the game before the timer runs out!';
-    } else if (currentGamemode === 'barricade') {
-      instructionsText += '\n\nBarricade: Some rooms will have barricades. Press the "🪓" button or "X" key to break them before choosing a direction.';
-    } else if (currentGamemode === 'totem') {
-      instructionsText += '\n\nTotem: You get one second chance! If you make a wrong move, the creature is blasted away and you can try again. A second mistake is game over.';
-    }
+    
+    // Add instructions for each gamemode
+    instructionsText += '\n\n--- Gamemodes ---';
+    instructionsText += '\n\nCasual: Regular gameplay with nothing new.';
+    instructionsText += '\n\nTime Crunch: You now have a time limit. If you don\'t go through all rooms in time, you get jumpscared. Time limits are adjusted for each difficulty.';
+    instructionsText += '\n\nBarricade: There is a 50/50 chance a room will have its exits covered in barricades. To get rid of the barricades and proceed, press the "🪓" button or the "X" key.';
+    instructionsText += '\n\nTotem: You get one second try. If you get jumpscared while still having the second try, the creature will be blasted away. However, if you get jumpscared again, it\'s OVER!';
+
     alert(instructionsText);
   });
 
