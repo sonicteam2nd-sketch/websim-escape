@@ -36,6 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const pinkArrowColor = document.getElementById('pinkArrowColor');
   const purpleArrowColor = document.getElementById('purpleArrowColor');
   const instructionsButton = document.getElementById('instructionsButton');
+  const winScreenText = document.getElementById('winScreenText');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
     difficultySelectScreen.style.display = 'flex';
   }
 
-  function startGame(difficulty) {
+  function startGame(selectedDifficulty) {
     difficultySelectScreen.style.display = 'none';
     titleScreen.style.display = 'none';
     room.style.display = 'block';
@@ -61,6 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     customizationScreen.style.display = 'none';
     currentRoom = 1;
     lastDirection = null; // Reset last direction for a new game
+    difficulty = selectedDifficulty; // Store the selected difficulty
 
     switch (difficulty) {
       case 'casual':
@@ -191,6 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showWinScreen() {
     room.style.display = 'none';
     mobileControls.style.display = 'none';
+    winScreenText.textContent = `You Escaped All ${maxRooms} Rooms!`; // Update text
     winScreen.style.display = 'flex';
     setTimeout(() => {
       titleScreen.style.display = 'flex';
@@ -320,7 +323,7 @@ document.addEventListener('DOMContentLoaded', () => {
   startButton.addEventListener('click', showDifficultySelect);
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
-  restartButton.addEventListener('click', () => startGame('casual'));
+  restartButton.addEventListener('click', () => startGame(difficulty)); // Use the stored difficulty
   customizationButton.addEventListener('click', showCustomization);
   closeCustomizationButton.addEventListener('click', closeCustomization);
   spriteAButton.addEventListener('click', setSpriteA);
