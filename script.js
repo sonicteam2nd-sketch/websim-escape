@@ -44,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let maxRooms = 100;
   let difficulty = 'longer';
   let arrowColor = 'rgba(255, 255, 255, 0.5)';
+  let lastDirection = null; // Track the last correct direction
 
   function showDifficultySelect() {
     titleScreen.style.display = 'none';
@@ -59,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     jumpScare.style.display = 'none';
     customizationScreen.style.display = 'none';
     currentRoom = 1;
+    lastDirection = null; // Reset last direction for a new game
 
     switch (difficulty) {
       case 'casual':
@@ -124,7 +126,34 @@ document.addEventListener('DOMContentLoaded', () => {
     arrows.forEach(arrow => arrow.classList.remove('brightest'));
 
     const directions = ['up', 'down', 'left', 'right'];
-    correctDirection = directions[Math.floor(Math.random() * 4)];
+    let possibleDirections = [...directions];
+
+    // Remove the opposite direction from possible choices to avoid feeling like going back
+    if (lastDirection) {
+      switch (lastDirection) {
+        case 'up':
+          possibleDirections = possibleDirections.filter(dir => dir !== 'down');
+          break;
+        case 'down':
+          possibleDirections = possibleDirections.filter(dir => dir !== 'up');
+          break;
+        case 'left':
+          possibleDirections = possibleDirections.filter(dir => dir !== 'right');
+          break;
+        case 'right':
+          possibleDirections = possibleDirections.filter(dir => dir !== 'left');
+          break;
+      }
+    }
+
+    // If for some reason there are no possible directions left (shouldn't happen with 4 directions),
+    // revert to all directions to prevent errors.
+    if (possibleDirections.length === 0) {
+        possibleDirections = directions;
+    }
+    
+    correctDirection = possibleDirections[Math.floor(Math.random() * possibleDirections.length)];
+    lastDirection = correctDirection; // Update lastDirection for the next room
 
     const correctArrow = document.querySelector(`.arrow[data-direction="${correctDirection}"]`);
     correctArrow.classList.add('brightest');
@@ -288,14 +317,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.style.setProperty('--arrow-hover-color', arrowHoverColor);
   }
 
-  function setArrowColor(color) {
-    arrowColor = color;
-    const arrows = document.querySelectorAll('.arrow path');
-    arrows.forEach(arrow => {
-      arrow.setAttribute('fill', color);
-    });
-  }
-
   startButton.addEventListener('click', showDifficultySelect);
   settingsButton.addEventListener('click', showSettings);
   closeSettingsButton.addEventListener('click', closeSettings);
@@ -348,4 +369,3 @@ document.addEventListener('DOMContentLoaded', () => {
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
 });
-
