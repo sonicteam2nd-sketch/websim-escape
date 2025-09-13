@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     instructionsText += '\n\nTime Crunch: You now have a time limit. If you don\'t go through all rooms in time, you get jumpscared. Time limits are adjusted for each difficulty.';
     instructionsText += '\n\nBarricade: There is a 50/50 chance a room will have its exits covered in barricades. To get rid of the barricades and proceed, press the "🪓" button or the "X" key.';
     instructionsText += '\n\nTotem: You get one second try. If you get jumpscared while still having the second try, the creature will be blasted away. However, if you get jumpscared again, it\'s OVER!';
+    instructionsText += '\n\nEvery Gamemode (Except for Totem) At Once: Experience the challenge of Time Crunch and Barricade combined!';
 
     alert(instructionsText);
   });
@@ -65,6 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('gamemodeTimeCrunchButton').addEventListener('click', () => setGamemode('timeCrunch'));
   document.getElementById('gamemodeBarricadeButton').addEventListener('click', () => setGamemode('barricade'));
   document.getElementById('gamemodeTotemButton').addEventListener('click', () => setGamemode('totem'));
+  document.getElementById('gamemodeAllAtOnceButton').addEventListener('click', () => setGamemode('allAtOnce'));
 
   document.getElementById('closeCustomizationButton').addEventListener('click', () => showScreen('titleScreen'));
 
@@ -111,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
           checkDirection('right');
           break;
         case 'x':
-          if (gameConfig.currentGamemode === 'barricade' && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
+          if (gameConfig.isBarricade && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
             removeBarricades();
           }
           break;

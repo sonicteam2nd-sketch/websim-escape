@@ -14,6 +14,8 @@ export const gameConfig = {
   hasTotem: false,
   roomHasBarricades: false,
   barricadesRemoved: false,
+  isTimeCrunch: false, // New flag for Time Crunch
+  isBarricade: false, // New flag for Barricade
 };
 
 let playerElement;
@@ -57,26 +59,35 @@ export function resetGame() {
   gameConfig.lastDirection = null;
   gameConfig.barricadesRemoved = false;
   gameConfig.roomHasBarricades = false;
+  gameConfig.isTimeCrunch = false;
+  gameConfig.isBarricade = false;
+
+  if (gameConfig.currentGamemode === 'timeCrunch' || gameConfig.currentGamemode === 'allAtOnce') {
+    gameConfig.isTimeCrunch = true;
+  }
+  if (gameConfig.currentGamemode === 'barricade' || gameConfig.currentGamemode === 'allAtOnce') {
+    gameConfig.isBarricade = true;
+  }
 
   switch (gameConfig.difficulty) {
     case 'casual':
       gameConfig.maxRooms = 25;
-      if (gameConfig.currentGamemode === 'timeCrunch') gameConfig.timeLeft = 60;
+      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 60;
       break;
     case 'long':
       gameConfig.maxRooms = 50;
-      if (gameConfig.currentGamemode === 'timeCrunch') gameConfig.timeLeft = 90;
+      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 90;
       break;
     case 'longer':
       gameConfig.maxRooms = 100;
-      if (gameConfig.currentGamemode === 'timeCrunch') gameConfig.timeLeft = 120;
+      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 120;
       break;
     default:
       gameConfig.maxRooms = 100;
-      if (gameConfig.currentGamemode === 'timeCrunch') gameConfig.timeLeft = 120;
+      if (gameConfig.isTimeCrunch) gameConfig.timeLeft = 120;
   }
 
-  if (gameConfig.currentGamemode === 'timeCrunch') {
+  if (gameConfig.isTimeCrunch) {
     timerDisplayElement.style.display = 'block';
     startTimer();
   } else {
@@ -155,7 +166,7 @@ function generateRoom() {
   const correctArrow = document.querySelector(`.arrow[data-direction="${gameConfig.correctDirection}"]`);
   correctArrow.classList.add('brightest');
 
-  if (gameConfig.currentGamemode === 'barricade' && Math.random() < 0.5) {
+  if (gameConfig.isBarricade && Math.random() < 0.5) {
     gameConfig.roomHasBarricades = true;
     arrowElements.forEach(arrow => arrow.style.pointerEvents = 'none');
     mobileControlElements.querySelectorAll('button').forEach(btn => btn.style.pointerEvents = 'none');
@@ -171,7 +182,7 @@ function generateRoom() {
 }
 
 export function removeBarricades() {
-  if (gameConfig.currentGamemode === 'barricade' && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
+  if (gameConfig.isBarricade && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
     barricadeElements.forEach(barricade => barricade.style.display = 'none');
     barricadeButtonElement.style.display = 'none';
     arrowElements.forEach(arrow => arrow.style.pointerEvents = 'auto');
@@ -182,7 +193,7 @@ export function removeBarricades() {
 
 export function checkDirection(selectedDirection) {
   if (gameConfig.transitioning) return;
-  if (gameConfig.currentGamemode === 'barricade' && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
+  if (gameConfig.isBarricade && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
     return;
   }
 
@@ -199,7 +210,7 @@ export function checkDirection(selectedDirection) {
         hideScreen('totemAnimation');
         roomElement.classList.remove('fade-out');
         gameConfig.transitioning = false;
-        if (gameConfig.currentGamemode === 'timeCrunch') startTimer();
+        if (gameConfig.isTimeCrunch) startTimer();
         generateRoom();
       }, 1500);
     } else {
@@ -212,7 +223,7 @@ function transitionToNextRoom() {
   gameConfig.transitioning = true;
   roomElement.classList.add('fade-out');
 
-  if (gameConfig.currentGamemode === 'timeCrunch') {
+  if (gameConfig.isTimeCrunch) {
     stopTimer();
   }
 
@@ -220,7 +231,7 @@ function transitionToNextRoom() {
     gameConfig.currentRoom++;
     updateRoomCounter();
     roomElement.classList.remove('fade-out');
-    if (gameConfig.currentGamemode === 'timeCrunch') {
+    if (gameConfig.isTimeCrunch) {
       switch (gameConfig.difficulty) {
         case 'casual': gameConfig.timeLeft = 60; break;
         case 'long': gameConfig.timeLeft = 90; break;
