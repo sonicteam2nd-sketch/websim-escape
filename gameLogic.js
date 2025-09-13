@@ -94,6 +94,7 @@ export function resetGame() {
 
   if (gameConfig.isTimeCrunch) {
     gameConfig.timeLeft = gameConfig.initialTime; // Set initial time
+    timerDisplayElement.textContent = `Time: ${gameConfig.timeLeft}s`;
     timerDisplayElement.style.display = 'block';
     startTimer();
   } else {
@@ -189,6 +190,7 @@ function generateRoom() {
 
 export function removeBarricades() {
   if (gameConfig.isBarricade && gameConfig.roomHasBarricades && !gameConfig.barricadesRemoved) {
+    playSound('chop'); // Play wood chopping sound
     barricadeElements.forEach(barricade => barricade.style.display = 'none');
     barricadeButtonElement.style.display = 'none';
     arrowElements.forEach(arrow => arrow.style.pointerEvents = 'auto');
