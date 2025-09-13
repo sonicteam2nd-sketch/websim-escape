@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const orangeArrowColor = document.getElementById('orangeArrowColor');
   const pinkArrowColor = document.getElementById('pinkArrowColor');
   const purpleArrowColor = document.getElementById('purpleArrowColor');
+  const instructionsButton = document.getElementById('instructionsButton');
 
   let currentRoom = 1;
   let correctDirection = null;
@@ -304,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   spriteAButton.addEventListener('click', setSpriteA);
   spriteBButton.addEventListener('click', setSpriteB);
   spriteCButton.addEventListener('click', setSpriteC);
+  instructionsButton.addEventListener('click', () => alert('Instructions: Navigate through rooms by selecting the brightest arrow. Choose wisely, a wrong turn will lead to a jump scare!'));
 
   defaultArrowColor.addEventListener('click', () => setTheme('default'));
   redArrowColor.addEventListener('click', () => setTheme('red'));
@@ -346,3 +348,4 @@ document.addEventListener('DOMContentLoaded', () => {
   longButton.addEventListener('click', () => startGame('long'));
   longerButton.addEventListener('click', () => startGame('longer'));
 });
+
