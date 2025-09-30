@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     instructionsText += '\n\nTime Crunch: You now have a time limit. If you don\'t go through all rooms in time, you get jumpscared. Time limits are adjusted for each difficulty.';
     instructionsText += '\n\nBarricade: There is a 50/50 chance a room will have its exits covered in barricades. To get rid of the barricades and proceed, press the "🪓" button or the "X" key.';
     instructionsText += '\n\nTotem: You get one second try. If you get jumpscared while still having the second try, the creature will be blasted away. However, if you get jumpscared again, it\'s OVER!';
-    instructionsText += '\n\nEvery Gamemode (Except for Totem) At Once: Experience the challenge of Time Crunch and Barricade combined!';
+    instructionsText += '\n\nClocks n\' Blocks: Experience the challenge of Time Crunch and Barricade combined!';
 
     alert(instructionsText);
   });
